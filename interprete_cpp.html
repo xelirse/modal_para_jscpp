@@ -70,7 +70,6 @@
 			display: flex; flex-direction: column; gap: 12px;
 		}
 		.modal-header {
-			display: flex; justify-content: space-between; align-items: center;
 			font-size: 0.85rem; color: #9cdcfe; font-weight: bold;
 		}
 		.modal-prompt-text {
@@ -114,7 +113,7 @@ int main() {
 	for (int i = 0; i &lt; totalQuestions; i++) {
 		cout &lt;&lt; "Entrada " &lt;&lt; (i + 1) &lt;&lt; " de " &lt;&lt; totalQuestions &lt;&lt; " para responder." &lt;&lt; endl;
 		cin.getline(answers[i], 50);
-		cout &lt;&lt; "Answer: " &lt;&lt; answers[i] &lt;&lt; endl;
+		cout &lt;&lt; "Respuesta: " &lt;&lt; answers[i] &lt;&lt; endl &lt;&lt; endl;
 	}
 
 	return 0;
@@ -137,7 +136,6 @@ int main() {
 		<div class="modal-dialog">
 			<div class="modal-header">
 				<span id="modal-title">Entrada estándar (stdin)</span>
-				<span id="modal-step"></span>
 			</div>
 			<div id="modal-prompt-text" class="modal-prompt-text"></div>
 			<input type="text" id="modal-input" class="modal-input" placeholder="Escribe la entrada y presiona Enter..." autocomplete="off">
@@ -157,7 +155,6 @@ int main() {
 			var statusSpan = document.getElementById('status');
 
 			var modalBackdrop = document.getElementById('stdin-modal');
-			var modalStep = document.getElementById('modal-step');
 			var modalPromptText = document.getElementById('modal-prompt-text');
 			var modalInput = document.getElementById('modal-input');
 			var modalOk = document.getElementById('modal-ok');
@@ -168,9 +165,8 @@ int main() {
 				statusSpan.className = 'status ' + (type || '');
 			}
 
-			function askStdinModal(promptMessage, stepIndex, totalSteps) {
+			function askStdinModal(promptMessage) {
 				return new Promise(function(resolve) {
-					modalStep.textContent = 'Entrada ' + stepIndex + ' de ' + totalSteps;
 					modalPromptText.textContent = promptMessage;
 					modalInput.value = '';
 					modalBackdrop.classList.add('open');
@@ -476,7 +472,7 @@ int main() {
 
 				for (var idx = 0; idx < totalSteps; idx++) {
 					var mensaje = buildPromptMessage(sourceCode, idx + 1, loopInfo);
-					var respuesta = await askStdinModal(mensaje, idx + 1, totalSteps);
+					var respuesta = await askStdinModal(mensaje);
 					if (respuesta === null) {
 						setStatus('Ejecución cancelada.', '');
 						btnRun.disabled = false;

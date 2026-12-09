@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Intérprete C++ en el Navegador (JSCPP) con modal para cin</title>
+	<style>
+		:root {
+			--bg: #1e1e1e; --panel-bg: #2d2d2d; --border: #444;
+			--text: #d4d4d4; --accent: #007acc; --accent-hover: #005a9e;
+			--success: #4caf50; --error: #f44336;
+		}
+		* { box-sizing: border-box; }
+		body {
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			background-color: var(--bg); color: var(--text);
+			margin: 0; padding: 15px; display: flex; flex-direction: column;
+			height: 100vh; gap: 12px;
+		}
+		h1 { font-size: 1.4rem; margin: 0; color: #fff; text-align: center; }
+		.main-container { display: flex; gap: 12px; flex: 1; min-height: 0; }
+		.column {
+			flex: 1; display: flex; flex-direction: column;
+			background-color: var(--panel-bg); border: 1px solid var(--border);
+			border-radius: 6px; padding: 10px; gap: 8px; min-width: 0;
+		}
+		.column label { font-weight: bold; font-size: 0.9rem; color: #ccc; }
+		textarea {
+			width: 100%; flex: 1; background-color: #1e1e1e; color: #d4d4d4;
+			border: 1px solid var(--border); border-radius: 4px; padding: 10px;
+			font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+			font-size: 14px; resize: none; outline: none; line-height: 1.5; tab-size: 4;
+		}
+		textarea:focus { border-color: var(--accent); }
+		.controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+		button {
+			background-color: var(--accent); color: white; border: none;
+			padding: 10px 20px; border-radius: 4px; font-size: 1rem;
+			cursor: pointer; transition: background-color 0.2s; font-weight: bold;
+		}
+		button:hover:not(:disabled) { background-color: var(--accent-hover); }
+		button:disabled { background-color: #555; cursor: not-allowed; opacity: 0.7; }
+		.status { font-size: 0.9rem; color: #aaa; margin-left: auto; }
+		.status.success { color: var(--success); }
+		.status.error { color: var(--error); }
+		.output-box {
+			flex: 1; background-color: #111; border: 1px solid var(--border);
+			border-radius: 4px; padding: 10px;
+			font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+			font-size: 14px; overflow-y: auto; white-space: pre-wrap;
+			word-break: break-word; color: #d4d4d4; min-height: 100px;
+		}
+		.output-box.error-output { color: #ff8a80; }
+		.hint { font-size: 0.8rem; color: #888; font-style: italic; }
+
+		/* Custom modal styles */
+		.modal-backdrop {
+			position: fixed;
+			inset: 0;
+			background-color: rgba(0, 0, 0, 0.72);
+			display: none;
+			align-items: center;
+			justify-content: center;
+			z-index: 1000;
+			padding: 16px;
+		}
+		.modal-backdrop.open {
+			display: flex;
+		}
+		.modal-dialog {
+			background-color: var(--panel-bg);
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			width: 100%;
+			max-width: 440px;
+			padding: 18px;
+			box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+		}
+		.modal-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			font-size: 0.85rem;
+			color: #9cdcfe;
+			font-weight: bold;
+		}
+		.modal-prompt-text {
+			background-color: #181818;
+			border: 1px solid var(--border);
+			border-radius: 4px;
+			padding: 10px;
+			font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+			font-size: 14px;
+			color: #fff;
+			white-space: pre-wrap;
+			word-break: break-word;
+		}
+		.modal-input {
+			width: 100%;
+			background-color: #1e1e1e;
+			color: #fff;
+			border: 1px solid var(--border);
+			border-radius: 4px;
+			padding: 10px;
+			font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+			font-size: 14px;
+			outline: none;
+		}
+		.modal-input:focus {
+			border-color: var(--accent);
+		}
+		.modal-actions {
+			display: flex;
+			justify-content: flex-end;
+			gap: 8px;
+		}
+		.btn-secondary {
+			background-color: #444;
+			color: #eee;
+		}
+		.btn-secondary:hover:not(:disabled) {
+			background-color: #555;
+		}
+	</style>
+</head>
+<body>
+
+	<h1>Intérprete C++ en el Navegador — Modal para <code>cin</code></h1>
+
+	<div class="main-container">
+		<div class="column">
+			<label for="cpp-code">Código C++:</label>
+			<textarea id="cpp-code" spellcheck="false">#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#include &lt;cstdlib&gt;
+#include &lt;ctime&gt;
+using namespace std;
+
+int main() {
+	srand(time(0));
+	int totalQuestions = rand() % 5 + 1;
+	char answers[totalQuestions][50];
+
+	for (int i = 0; i &lt; totalQuestions; i++) {
+		cout &lt;&lt; "Question " &lt;&lt; (i + 1) &lt;&lt; " - Select Command(y / n): " &lt;&lt; endl;
+		cin.getline(answers[i], 50);
+		cout &lt;&lt; "Answer: " &lt;&lt; answers[i] &lt;&lt; endl;
+	}
+
+	return 0;
+}</textarea>
+
+			<div class="controls">
+				<button id="btn-run">▶️ Ejecutar Código</button>
+				<span id="status" class="status">Listo.</span>
+			</div>
+			<span class="hint">El modal HTML muestra el texto que el <code>cout</code> imprime justo antes de cada <code>cin</code>.</span>
+		</div>
+
+		<div class="column">
+			<label>Salida del Programa (stdout/stderr):</label>
+			<div id="output" class="output-box"></div>
+		</div>
+	</div>
+
+	<!-- Custom HTML modal for stdin -->
+	<div id="stdin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+		<div class="modal-dialog">
+			<div class="modal-header">
+				<span id="modal-title">Entrada estándar (stdin)</span>
+				<span id="modal-step"></span>
+			</div>
+			<div id="modal-prompt-text" class="modal-prompt-text"></div>
+			<input type="text" id="modal-input" class="modal-input" placeholder="Escribe la entrada y presiona Enter..." autocomplete="off">
+			<div class="modal-actions">
+				<button type="button" id="modal-cancel" class="btn-secondary">Cancelar</button>
+				<button type="button" id="modal-ok">Aceptar</button>
+			</div>
+		</div>
+	</div>
+
+	<!--script src="https://cdn.jsdelivr.net/npm/JSCPP@2.0.6/dist/JSCPP.es5.min.js"></script-->
+	<script src="JSCPP.es5.js"></script>
+	<script>
+		(function() {
+			var btnRun = document.getElementById('btn-run');
+			var codeEditor = document.getElementById('cpp-code');
+			var outputDiv = document.getElementById('output');
+			var statusSpan = document.getElementById('status');
+
+			var modalBackdrop = document.getElementById('stdin-modal');
+			var modalStep = document.getElementById('modal-step');
+			var modalPromptText = document.getElementById('modal-prompt-text');
+			var modalInput = document.getElementById('modal-input');
+			var modalOk = document.getElementById('modal-ok');
+			var modalCancel = document.getElementById('modal-cancel');
+
+			function setStatus(message, type) {
+				statusSpan.textContent = message;
+				statusSpan.className = 'status ' + (type || '');
+			}
+
+			function askStdinModal(promptMessage, stepIndex) {
+				return new Promise(function(resolve) {
+					modalStep.textContent = 'Entrada ' + stepIndex;
+					modalPromptText.textContent = promptMessage;
+					modalInput.value = '';
+					modalBackdrop.classList.add('open');
+
+					setTimeout(function() {
+						modalInput.focus();
+					}, 10);
+
+					function cleanup() {
+						modalBackdrop.classList.remove('open');
+						modalOk.removeEventListener('click', onConfirm);
+						modalCancel.removeEventListener('click', onCancel);
+						modalInput.removeEventListener('keydown', onKeyDown);
+					}
+
+					function onConfirm() {
+						var value = modalInput.value;
+						cleanup();
+						resolve(value);
+					}
+
+					function onCancel() {
+						cleanup();
+						resolve(null);
+					}
+
+					function onKeyDown(e) {
+						if (e.key === 'Enter') {
+							e.preventDefault();
+							onConfirm();
+						} else if (e.key === 'Escape') {
+							e.preventDefault();
+							onCancel();
+						}
+					}
+
+					modalOk.addEventListener('click', onConfirm);
+					modalCancel.addEventListener('click', onCancel);
+					modalInput.addEventListener('keydown', onKeyDown);
+				});
+			}
+
+			function unescapeCppString(str) {
+				var result = '';
+				var i = 0;
+				while (i < str.length) {
+					if (str[i] === '\\' && i + 1 < str.length) {
+						var next = str[i + 1];
+						if (next === 'n') { result += '\n'; i += 2; }
+						else if (next === 't') { result += '\t'; i += 2; }
+						else if (next === 'r') { result += '\r'; i += 2; }
+						else if (next === '"') { result += '"'; i += 2; }
+						else if (next === '\\') { result += '\\'; i += 2; }
+						else { result += next; i += 2; }
+					} else {
+						result += str[i];
+						i++;
+					}
+				}
+				return result;
+			}
+
+			function escapeCppString(str) {
+				return str
+					.replace(/\\/g, '\\\\')
+					.replace(/"/g, '\\"')
+					.replace(/\n/g, '\\n')
+					.replace(/\r/g, '\\r')
+					.replace(/\t/g, '\\t');
+			}
+
+			function extractCoutText(code) {
+				if (!/\bcout\b/.test(code)) return null;
+				var literals = code.match(/"(?:[^"\\]|\\.)*"/g);
+				if (!literals) return null;
+				var text = '';
+				for (var k = 0; k < literals.length; k++) {
+					text += unescapeCppString(literals[k].slice(1, -1));
+				}
+				return text;
+			}
+
+			// Evaluate a simple random expression like "rand() % 5 + 1" or "rand() % 6"
+			function evalRandomExpr(expr) {
+				var modMatch = expr.match(/rand\s*\(\s*\)\s*%\s*(\d+)(?:\s*([+-])\s*(\d+))?/);
+				if (modMatch) {
+					var modVal = parseInt(modMatch[1], 10);
+					var offset = 0;
+					if (modMatch[2] && modMatch[3]) {
+						var num = parseInt(modMatch[3], 10);
+						offset = modMatch[2] === '-' ? -num : num;
+					}
+					if (!isNaN(modVal) && modVal > 0) {
+						var val = Math.floor(Math.random() * modVal) + offset;
+						return val > 0 ? val : 1;
+					}
+				}
+				return null;
+			}
+
+			// Resolve the number of loop iterations using a random value when configured
+			function resolveLoopCount(source) {
+				var forMatch = source.match(/\bfor\s*\(\s*[^;]*;\s*[^<>=!]*([<>=!]+)\s*([^;]+?)\s*;/);
+				if (forMatch) {
+					var op = forMatch[1];
+					var boundExpr = forMatch[2].trim();
+					var bound = parseInt(boundExpr, 10);
+
+					if (isNaN(bound)) {
+						var varDecl = source.match(new RegExp('\\b(?:int|long|short|unsigned)\\s+' + boundExpr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*=\\s*([^;]+);'));
+						if (varDecl) {
+							var randVal = evalRandomExpr(varDecl[1]);
+							if (randVal !== null) {
+								bound = randVal;
+							} else {
+								bound = parseInt(varDecl[1], 10);
+							}
+						}
+					}
+
+					if (!isNaN(bound) && bound > 0) {
+						return op === '<=' ? bound : bound;
+					}
+				}
+				var cinMatches = source.match(/\bcin\b/g);
+				return cinMatches ? cinMatches.length : 0;
+			}
+
+			function buildPromptMessage(source, stepIndex) {
+				var lines = source.split('\n');
+				var lastPrompt = '';
+				for (var i = 0; i < lines.length; i++) {
+					var extracted = extractCoutText(lines[i]);
+					if (extracted) {
+						lastPrompt = extracted;
+					}
+				}
+				if (lastPrompt) {
+					return lastPrompt.trim() + ' (#' + stepIndex + ')';
+				}
+				return '(el programa está esperando entrada)';
+			}
+
+			// Unroll the loop with distinct char arrays per step so JSCPP 2.0.6
+			// preserves each answer independently across iterations
+			function injectInputsIntoSource(source, inputs, resolvedCount) {
+				if (inputs.length > 0 && /\bfor\s*\(\s*int\s+i\s*=\s*0\s*;\s*i\s*</.test(source)) {
+					var lines = [
+						'#include <iostream>',
+						'#include <cstring>',
+						'using namespace std;',
+						'',
+						'int main() {'
+					];
+					for (var k = 0; k < resolvedCount; k++) {
+						lines.push('\tchar ans' + k + '[50];');
+						lines.push('\tstrcpy(ans' + k + ', "' + escapeCppString(inputs[k]) + '");');
+						lines.push('\tcout << "Question ' + (k + 1) + ' - Select Command(y / n): " << endl;');
+						lines.push('\tcout << "Answer: " << ans' + k + ' << endl;');
+					}
+					lines.push('\treturn 0;');
+					lines.push('}');
+					return lines.join('\n');
+				}
+
+				var inputIndex = 0;
+				var patched = source.replace(
+					/\b(?:std::)?cin\.getline\s*\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)\s*;/g,
+					function(match, targetVar, maxLen) {
+						if (inputIndex >= inputs.length) return match;
+						var val = inputs[inputIndex++];
+						var limit = parseInt(maxLen, 10);
+						if (!isNaN(limit) && limit > 0 && val.length >= limit) {
+							val = val.substring(0, limit - 1);
+						}
+						return 'strcpy(' + targetVar.trim() + ', "' + escapeCppString(val) + '");';
+					}
+				);
+
+				if (!/#include\s*<cstring>/.test(patched) && /strcpy\s*\(/.test(patched)) {
+					patched = '#include <cstring>\n' + patched;
+				}
+				return patched;
+			}
+
+			btnRun.addEventListener('click', async function() {
+				var sourceCode = codeEditor.value;
+
+				outputDiv.textContent = '';
+				outputDiv.classList.remove('error-output');
+				setStatus('Esperando entradas...');
+				btnRun.disabled = true;
+
+				var totalSteps = resolveLoopCount(sourceCode);
+				var collectedInputs = [];
+
+				for (var idx = 0; idx < totalSteps; idx++) {
+					var mensaje = buildPromptMessage(sourceCode, idx + 1);
+					var respuesta = await askStdinModal(mensaje, idx + 1);
+					if (respuesta === null) {
+						setStatus('Ejecución cancelada.', '');
+						btnRun.disabled = false;
+						return;
+					}
+					collectedInputs.push(respuesta);
+				}
+
+				var executableCode = injectInputsIntoSource(sourceCode, collectedInputs, totalSteps);
+				var capturedOutput = '';
+
+				var config = {
+					stdio: {
+						write: function(s) {
+							capturedOutput += s;
+							outputDiv.textContent = capturedOutput;
+						},
+						drain: function() {
+							return null;
+						}
+					}
+				};
+
+				setStatus('Interpretando...');
+
+				setTimeout(function() {
+					try {
+						var exitCode = JSCPP.run(executableCode, "", config);
+
+						if (capturedOutput) {
+							outputDiv.textContent = capturedOutput;
+						} else {
+							outputDiv.textContent = '(El programa no produjo salida)';
+						}
+
+						setStatus('✅ Ejecutado (código de salida: ' + exitCode + ').', 'success');
+					} catch (error) {
+						var errorMsg = error && error.message ? error.message : String(error);
+						outputDiv.textContent = 'Error en el intérprete:\n' + errorMsg;
+						outputDiv.classList.add('error-output');
+						setStatus('❌ Error de interpretación.', 'error');
+					} finally {
+						btnRun.disabled = false;
+					}
+				}, 10);
+			});
+
+			setStatus('Listo.');
+		})();
+	</script>
+</body>
+</html>

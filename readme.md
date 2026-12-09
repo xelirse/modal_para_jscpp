@@ -2,6 +2,10 @@
 
 Intérprete de C++ en el navegador basado en **JSCPP 2.0.6** (`JSCPP.es5.js` local, con referencia al paquete desde [https://cdn.jsdelivr.net/npm/JSCPP@2.0.6/dist/JSCPP.es5.js](https://cdn.jsdelivr.net/npm/JSCPP@2.0.6/dist/JSCPP.es5.js)) que detecta entradas (`cin` / `cin.getline`) y solicita los valores al usuario mediante un modal HTML personalizado (`#stdin-modal`), mostrando el texto previo impreso con `cout` antes de cada entrada, resolviendo límites aleatorios en bucles y mostrando la salida estándar (`stdout` / `stderr`).
 
+# Repositorio de GitHub del creador de la dependencia
+
+ - https://github.com/felixhao28/JSCPP
+
 ## Características
 
 - Ejecución de código C++ directamente en el navegador usando una copia local de `JSCPP.es5.js` (sin depender de CDN en tiempo de ejecución).

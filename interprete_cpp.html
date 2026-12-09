@@ -53,77 +53,44 @@
 		.output-box.error-output { color: #ff8a80; }
 		.hint { font-size: 0.8rem; color: #888; font-style: italic; }
 
-		/* Custom modal styles */
 		.modal-backdrop {
-			position: fixed;
-			inset: 0;
+			position: fixed; inset: 0;
 			background-color: rgba(0, 0, 0, 0.72);
-			display: none;
-			align-items: center;
-			justify-content: center;
-			z-index: 1000;
-			padding: 16px;
+			display: none; align-items: center; justify-content: center;
+			z-index: 1000; padding: 16px;
 		}
-		.modal-backdrop.open {
-			display: flex;
-		}
+		.modal-backdrop.open { display: flex; }
 		.modal-dialog {
 			background-color: var(--panel-bg);
 			border: 1px solid var(--border);
 			border-radius: 8px;
-			width: 100%;
-			max-width: 440px;
+			width: 100%; max-width: 440px;
 			padding: 18px;
 			box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-			display: flex;
-			flex-direction: column;
-			gap: 12px;
+			display: flex; flex-direction: column; gap: 12px;
 		}
 		.modal-header {
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
-			font-size: 0.85rem;
-			color: #9cdcfe;
-			font-weight: bold;
+			display: flex; justify-content: space-between; align-items: center;
+			font-size: 0.85rem; color: #9cdcfe; font-weight: bold;
 		}
 		.modal-prompt-text {
-			background-color: #181818;
-			border: 1px solid var(--border);
-			border-radius: 4px;
-			padding: 10px;
+			background-color: #181818; border: 1px solid var(--border);
+			border-radius: 4px; padding: 10px;
 			font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-			font-size: 14px;
-			color: #fff;
-			white-space: pre-wrap;
-			word-break: break-word;
+			font-size: 14px; color: #fff;
+			white-space: pre-wrap; word-break: break-word;
 		}
 		.modal-input {
-			width: 100%;
-			background-color: #1e1e1e;
-			color: #fff;
-			border: 1px solid var(--border);
-			border-radius: 4px;
+			width: 100%; background-color: #1e1e1e; color: #fff;
+			border: 1px solid var(--border); border-radius: 4px;
 			padding: 10px;
 			font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-			font-size: 14px;
-			outline: none;
+			font-size: 14px; outline: none;
 		}
-		.modal-input:focus {
-			border-color: var(--accent);
-		}
-		.modal-actions {
-			display: flex;
-			justify-content: flex-end;
-			gap: 8px;
-		}
-		.btn-secondary {
-			background-color: #444;
-			color: #eee;
-		}
-		.btn-secondary:hover:not(:disabled) {
-			background-color: #555;
-		}
+		.modal-input:focus { border-color: var(--accent); }
+		.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+		.btn-secondary { background-color: #444; color: #eee; }
+		.btn-secondary:hover:not(:disabled) { background-color: #555; }
 	</style>
 </head>
 <body>
@@ -145,7 +112,7 @@ int main() {
 	char answers[totalQuestions][50];
 
 	for (int i = 0; i &lt; totalQuestions; i++) {
-		cout &lt;&lt; "Entrada " &lt;&lt; (i + 1) &lt;&lt; " para responder." &lt;&lt; endl;
+		cout &lt;&lt; "Entrada " &lt;&lt; (i + 1) &lt;&lt; " de " &lt;&lt; totalQuestions &lt;&lt; " para responder." &lt;&lt; endl;
 		cin.getline(answers[i], 50);
 		cout &lt;&lt; "Answer: " &lt;&lt; answers[i] &lt;&lt; endl;
 	}
@@ -166,7 +133,6 @@ int main() {
 		</div>
 	</div>
 
-	<!-- Custom HTML modal for stdin -->
 	<div id="stdin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
 		<div class="modal-dialog">
 			<div class="modal-header">
@@ -182,10 +148,9 @@ int main() {
 		</div>
 	</div>
 
-	<!--script src="https://cdn.jsdelivr.net/npm/JSCPP@2.0.6/dist/JSCPP.es5.js"></script-->
 	<script src="JSCPP.es5.js"></script>
 	<script>
-		(function() {
+		document.addEventListener('DOMContentLoaded', function() {
 			var btnRun = document.getElementById('btn-run');
 			var codeEditor = document.getElementById('cpp-code');
 			var outputDiv = document.getElementById('output');
@@ -203,16 +168,14 @@ int main() {
 				statusSpan.className = 'status ' + (type || '');
 			}
 
-			function askStdinModal(promptMessage, stepIndex) {
+			function askStdinModal(promptMessage, stepIndex, totalSteps) {
 				return new Promise(function(resolve) {
-					modalStep.textContent = 'Entrada ' + stepIndex;
+					modalStep.textContent = 'Entrada ' + stepIndex + ' de ' + totalSteps;
 					modalPromptText.textContent = promptMessage;
 					modalInput.value = '';
 					modalBackdrop.classList.add('open');
 
-					setTimeout(function() {
-						modalInput.focus();
-					}, 10);
+					setTimeout(function() { modalInput.focus(); }, 10);
 
 					function cleanup() {
 						modalBackdrop.classList.remove('open');
@@ -220,32 +183,28 @@ int main() {
 						modalCancel.removeEventListener('click', onCancel);
 						modalInput.removeEventListener('keydown', onKeyDown);
 					}
-
 					function onConfirm() {
 						var value = modalInput.value;
 						cleanup();
 						resolve(value);
 					}
-
 					function onCancel() {
 						cleanup();
 						resolve(null);
 					}
-
 					function onKeyDown(e) {
-						if (e.key === 'Enter') {
-							e.preventDefault();
-							onConfirm();
-						} else if (e.key === 'Escape') {
-							e.preventDefault();
-							onCancel();
-						}
+						if (e.key === 'Enter') { e.preventDefault(); onConfirm(); }
+						else if (e.key === 'Escape') { e.preventDefault(); onCancel(); }
 					}
 
 					modalOk.addEventListener('click', onConfirm);
 					modalCancel.addEventListener('click', onCancel);
 					modalInput.addEventListener('keydown', onKeyDown);
 				});
+			}
+
+			function escapeRegex(s) {
+				return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 			}
 
 			function unescapeCppString(str) {
@@ -260,10 +219,7 @@ int main() {
 						else if (next === '"') { result += '"'; i += 2; }
 						else if (next === '\\') { result += '\\'; i += 2; }
 						else { result += next; i += 2; }
-					} else {
-						result += str[i];
-						i++;
-					}
+					} else { result += str[i]; i++; }
 				}
 				return result;
 			}
@@ -277,38 +233,88 @@ int main() {
 					.replace(/\t/g, '\\t');
 			}
 
-			// Build cout text for a specific loop index so expressions like (i + 1) appear in the modal
-			function evalCoutLine(line, stepIndex) {
+			function mapOutsideStrings(line, fn) {
+				var out = '';
+				var i = 0;
+				while (i < line.length) {
+					var c = line.charAt(i);
+					if (c === '"' || c === "'") {
+						var j = i + 1;
+						while (j < line.length) {
+							if (line.charAt(j) === '\\') { j += 2; continue; }
+							if (line.charAt(j) === c) { j++; break; }
+							j++;
+						}
+						out += line.substring(i, j);
+						i = j;
+					} else {
+						var start = i;
+						while (i < line.length && line.charAt(i) !== '"' && line.charAt(i) !== "'") i++;
+						out += fn(line.substring(start, i));
+					}
+				}
+				return out;
+			}
+
+			function substituteLoopExprs(text, k, loopInfo) {
+				var v = loopInfo.loopVar || 'i';
+				var vRe = escapeRegex(v);
+				return mapOutsideStrings(text, function(seg) {
+					var res = seg;
+					res = res.replace(new RegExp('\\b' + vRe + '\\s*\\+\\s*(\\d+)\\b', 'g'),
+						function(m, n) { return String(k + parseInt(n, 10)); });
+					res = res.replace(new RegExp('\\b' + vRe + '\\s*-\\s*(\\d+)\\b', 'g'),
+						function(m, n) { return String(k - parseInt(n, 10)); });
+					res = res.replace(new RegExp('\\b' + vRe + '\\b', 'g'), String(k));
+					if (loopInfo.boundVar) {
+						res = res.replace(
+							new RegExp('\\b' + escapeRegex(loopInfo.boundVar) + '\\b', 'g'),
+							String(loopInfo.count)
+						);
+					}
+					return res;
+				});
+			}
+
+			function evalTokenValue(token, stepIndex, loopInfo) {
+				var expr = token.trim().replace(/^\((.*)\)$/, '$1').trim();
+				var v = loopInfo.loopVar || 'i';
+				var vRe = escapeRegex(v);
+				var k = stepIndex - 1;
+				var m;
+				if (expr === v) return k;
+				m = expr.match(new RegExp('^' + vRe + '\\s*\\+\\s*(\\d+)$'));
+				if (m) return k + parseInt(m[1], 10);
+				m = expr.match(new RegExp('^' + vRe + '\\s*-\\s*(\\d+)$'));
+				if (m) return k - parseInt(m[1], 10);
+				m = expr.match(new RegExp('^(\\d+)\\s*\\+\\s*' + vRe + '$'));
+				if (m) return parseInt(m[1], 10) + k;
+				if (loopInfo.boundVar && expr === loopInfo.boundVar) return loopInfo.count;
+				if (/^\d+$/.test(expr)) return parseInt(expr, 10);
+				return null;
+			}
+
+			function evalCoutLineWithVars(line, stepIndex, loopInfo) {
 				if (!/\bcout\b/.test(line)) return null;
 				var parts = line.split('<<');
 				if (parts.length < 2) return null;
-
 				var out = '';
+				var produced = false;
 				for (var p = 1; p < parts.length; p++) {
 					var token = parts[p].replace(/;\s*$/, '').trim();
 					if (!token || token === 'endl') continue;
-
 					var strMatch = token.match(/^"((?:[^"\\]|\\.)*)"$/);
 					if (strMatch) {
 						out += unescapeCppString(strMatch[1]);
+						produced = true;
 						continue;
 					}
-
-					var idxExpr = token.replace(/^\(|\)$/g, '').trim();
-					if (idxExpr === 'i') {
-						out += String(stepIndex - 1);
-					} else if (/^i\s*\+\s*(\d+)$/.test(idxExpr)) {
-						var inc = parseInt(idxExpr.match(/^i\s*\+\s*(\d+)$/)[1], 10);
-						out += String((stepIndex - 1) + inc);
-					} else if (/^i\s*-\s*(\d+)$/.test(idxExpr)) {
-						var dec = parseInt(idxExpr.match(/^i\s*-\s*(\d+)$/)[1], 10);
-						out += String((stepIndex - 1) - dec);
-					}
+					var val = evalTokenValue(token, stepIndex, loopInfo);
+					if (val !== null) { out += String(val); produced = true; }
 				}
-				return out || null;
+				return produced ? out : null;
 			}
 
-			// Evaluate a simple random expression like "rand() % 5 + 1" or "rand() % 6"
 			function evalRandomExpr(expr) {
 				var modMatch = expr.match(/rand\s*\(\s*\)\s*%\s*(\d+)(?:\s*([+-])\s*(\d+))?/);
 				if (modMatch) {
@@ -326,81 +332,118 @@ int main() {
 				return null;
 			}
 
-			// Resolve the number of loop iterations using a random value when configured
-			function resolveLoopCount(source) {
-				var forMatch = source.match(/\bfor\s*\(\s*[^;]*;\s*[^<>=!]*([<>=!]+)\s*([^;]+?)\s*;/);
+			function resolveLoopInfo(source) {
+				var info = { count: 0, loopVar: 'i', boundVar: null };
+				var forMatch = source.match(
+					/\bfor\s*\(\s*(?:[A-Za-z_]\w*\s+)?([A-Za-z_]\w*)\s*=\s*([^;]*);\s*[^<>=!]*([<>=!]+)\s*([^;]+?)\s*;/
+				);
 				if (forMatch) {
-					var op = forMatch[1];
-					var boundExpr = forMatch[2].trim();
+					info.loopVar = forMatch[1];
+					var boundExpr = forMatch[4].trim();
 					var bound = parseInt(boundExpr, 10);
-
 					if (isNaN(bound)) {
-						var varDecl = source.match(new RegExp('\\b(?:int|long|short|unsigned)\\s+' + boundExpr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*=\\s*([^;]+);'));
+						info.boundVar = boundExpr;
+						var declRe = new RegExp(
+							'\\b(?:int|long|short|unsigned|size_t)\\s+' +
+							escapeRegex(boundExpr) + '\\s*=\\s*([^;]+);'
+						);
+						var varDecl = source.match(declRe);
 						if (varDecl) {
 							var randVal = evalRandomExpr(varDecl[1]);
-							if (randVal !== null) {
-								bound = randVal;
-							} else {
-								bound = parseInt(varDecl[1], 10);
-							}
+							bound = randVal !== null ? randVal : parseInt(varDecl[1], 10);
 						}
 					}
-
 					if (!isNaN(bound) && bound > 0) {
-						return op === '<=' ? bound : bound;
+						info.count = bound;
+						return info;
 					}
 				}
 				var cinMatches = source.match(/\bcin\b/g);
-				return cinMatches ? cinMatches.length : 0;
+				info.count = cinMatches ? cinMatches.length : 0;
+				return info;
 			}
 
-			// Find the cout line immediately preceding cin so trailing cout lines are ignored
-			function buildPromptMessage(source, stepIndex) {
+			function extractForLoopBody(source) {
+				var lines = source.split('\n');
+				var forIdx = -1;
+				for (var i = 0; i < lines.length; i++) {
+					if (/\bfor\s*\(/.test(lines[i])) { forIdx = i; break; }
+				}
+				if (forIdx < 0) return null;
+				var cinIdx = -1;
+				for (var j = forIdx + 1; j < lines.length; j++) {
+					if (/\b(?:std::)?cin\b/.test(lines[j])) { cinIdx = j; break; }
+				}
+				if (cinIdx < 0) return null;
+				var endIdx = -1;
+				for (var k = cinIdx + 1; k < lines.length; k++) {
+					if (/^\s*\}\s*$/.test(lines[k])) { endIdx = k; break; }
+				}
+				if (endIdx < 0) return null;
+				return { lines: lines, forIdx: forIdx, cinIdx: cinIdx, endIdx: endIdx };
+			}
+
+			function buildPromptMessage(source, stepIndex, loopInfo) {
+				var struct = extractForLoopBody(source);
+				if (struct) {
+					var chunks = [];
+					for (var j = struct.forIdx + 1; j < struct.cinIdx; j++) {
+						var extracted = evalCoutLineWithVars(struct.lines[j], stepIndex, loopInfo);
+						if (extracted !== null) chunks.push(extracted);
+					}
+					if (chunks.length > 0) return chunks.join('\n').trim();
+				}
 				var lines = source.split('\n');
 				var cinLineIndex = -1;
 				for (var i = 0; i < lines.length; i++) {
-					if (/\b(?:std::)?cin\b/.test(lines[i])) {
-						cinLineIndex = i;
-						break;
-					}
+					if (/\b(?:std::)?cin\b/.test(lines[i])) { cinLineIndex = i; break; }
 				}
-
 				var limitIndex = cinLineIndex >= 0 ? cinLineIndex : lines.length;
 				var lastPrompt = '';
-				for (var j = 0; j < limitIndex; j++) {
-					var extracted = evalCoutLine(lines[j], stepIndex);
-					if (extracted) {
-						lastPrompt = extracted;
-					}
+				for (var m = 0; m < limitIndex; m++) {
+					var got = evalCoutLineWithVars(lines[m], stepIndex, loopInfo);
+					if (got !== null) lastPrompt = got;
 				}
-				if (lastPrompt) {
-					return lastPrompt.trim() + ' (#' + stepIndex + ')';
-				}
+				if (lastPrompt) return lastPrompt.trim();
 				return '(el programa está esperando entrada)';
 			}
 
-			// Unroll the loop with distinct char arrays per step so JSCPP 2.0.6
-			// preserves each answer independently across iterations
-			function injectInputsIntoSource(source, inputs, resolvedCount) {
-				if (inputs.length > 0 && /\bfor\s*\(\s*int\s+i\s*=\s*0\s*;\s*i\s*</.test(source)) {
-					var lines = [
-						'#include <iostream>',
-						'#include <cstring>',
-						'using namespace std;',
-						'',
-						'int main() {'
-					];
-					for (var k = 0; k < resolvedCount; k++) {
-						lines.push('\tchar ans' + k + '[50];');
-						lines.push('\tstrcpy(ans' + k + ', "' + escapeCppString(inputs[k]) + '");');
-						lines.push('\tcout << "Entrada ' + (k + 1) + ' para responder." << endl;');
-						lines.push('\tcout << "Answer: " << ans' + k + ' << endl;');
-					}
-					lines.push('\treturn 0;');
-					lines.push('}');
-					return lines.join('\n');
+			function buildUnrolledSource(source, inputs, loopInfo) {
+				var struct = extractForLoopBody(source);
+				if (!struct) return null;
+				var body = [];
+				for (var i = struct.forIdx + 1; i < struct.endIdx; i++) {
+					if (i === struct.cinIdx) continue;
+					if (struct.lines[i].trim() === '') continue;
+					body.push(struct.lines[i].trim());
 				}
+				var size = Math.max(loopInfo.count, 1);
+				var out = [
+					'#include <iostream>',
+					'#include <cstring>',
+					'using namespace std;',
+					'',
+					'int main() {',
+					'\tchar answers[' + size + '][50];'
+				];
+				for (var k = 0; k < loopInfo.count; k++) {
+					var value = inputs[k] || '';
+					if (value.length > 49) value = value.substring(0, 49);
+					out.push('\tstrcpy(answers[' + k + '], "' + escapeCppString(value) + '");');
+					for (var b = 0; b < body.length; b++) {
+						out.push('\t' + substituteLoopExprs(body[b], k, loopInfo));
+					}
+				}
+				out.push('\treturn 0;');
+				out.push('}');
+				return out.join('\n');
+			}
 
+			function injectInputsIntoSource(source, inputs, loopInfo) {
+				if (inputs.length > 0) {
+					var unrolled = buildUnrolledSource(source, inputs, loopInfo);
+					if (unrolled) return unrolled;
+				}
 				var inputIndex = 0;
 				var patched = source.replace(
 					/\b(?:std::)?cin\.getline\s*\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)\s*;/g,
@@ -414,7 +457,6 @@ int main() {
 						return 'strcpy(' + targetVar.trim() + ', "' + escapeCppString(val) + '");';
 					}
 				);
-
 				if (!/#include\s*<cstring>/.test(patched) && /strcpy\s*\(/.test(patched)) {
 					patched = '#include <cstring>\n' + patched;
 				}
@@ -423,18 +465,18 @@ int main() {
 
 			btnRun.addEventListener('click', async function() {
 				var sourceCode = codeEditor.value;
-
 				outputDiv.textContent = '';
 				outputDiv.classList.remove('error-output');
 				setStatus('Esperando entradas...');
 				btnRun.disabled = true;
 
-				var totalSteps = resolveLoopCount(sourceCode);
+				var loopInfo = resolveLoopInfo(sourceCode);
+				var totalSteps = loopInfo.count;
 				var collectedInputs = [];
 
 				for (var idx = 0; idx < totalSteps; idx++) {
-					var mensaje = buildPromptMessage(sourceCode, idx + 1);
-					var respuesta = await askStdinModal(mensaje, idx + 1);
+					var mensaje = buildPromptMessage(sourceCode, idx + 1, loopInfo);
+					var respuesta = await askStdinModal(mensaje, idx + 1, totalSteps);
 					if (respuesta === null) {
 						setStatus('Ejecución cancelada.', '');
 						btnRun.disabled = false;
@@ -443,18 +485,13 @@ int main() {
 					collectedInputs.push(respuesta);
 				}
 
-				var executableCode = injectInputsIntoSource(sourceCode, collectedInputs, totalSteps);
+				var executableCode = injectInputsIntoSource(sourceCode, collectedInputs, loopInfo);
 				var capturedOutput = '';
 
 				var config = {
 					stdio: {
-						write: function(s) {
-							capturedOutput += s;
-							outputDiv.textContent = capturedOutput;
-						},
-						drain: function() {
-							return null;
-						}
+						write: function(s) { capturedOutput += s; outputDiv.textContent = capturedOutput; },
+						drain: function() { return null; }
 					}
 				};
 
@@ -462,14 +499,8 @@ int main() {
 
 				setTimeout(function() {
 					try {
-						var exitCode = JSCPP.run(executableCode, "", config);
-
-						if (capturedOutput) {
-							outputDiv.textContent = capturedOutput;
-						} else {
-							outputDiv.textContent = '(El programa no produjo salida)';
-						}
-
+						var exitCode = JSCPP.run(executableCode, '', config);
+						outputDiv.textContent = capturedOutput || '(El programa no produjo salida)';
 						setStatus('✅ Ejecutado (código de salida: ' + exitCode + ').', 'success');
 					} catch (error) {
 						var errorMsg = error && error.message ? error.message : String(error);
@@ -483,7 +514,7 @@ int main() {
 			});
 
 			setStatus('Listo.');
-		})();
+		});
 	</script>
 </body>
 </html>

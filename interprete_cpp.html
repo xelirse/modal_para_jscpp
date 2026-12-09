@@ -145,7 +145,7 @@ int main() {
 	char answers[totalQuestions][50];
 
 	for (int i = 0; i &lt; totalQuestions; i++) {
-		cout &lt;&lt; "Question " &lt;&lt; (i + 1) &lt;&lt; " - Select Command(y / n): " &lt;&lt; endl;
+		cout &lt;&lt; "Entrada " &lt;&lt; (i + 1) &lt;&lt; " para responder." &lt;&lt; endl;
 		cin.getline(answers[i], 50);
 		cout &lt;&lt; "Answer: " &lt;&lt; answers[i] &lt;&lt; endl;
 	}
@@ -393,7 +393,7 @@ int main() {
 					for (var k = 0; k < resolvedCount; k++) {
 						lines.push('\tchar ans' + k + '[50];');
 						lines.push('\tstrcpy(ans' + k + ', "' + escapeCppString(inputs[k]) + '");');
-						lines.push('\tcout << "Question ' + (k + 1) + ' - Select Command(y / n): " << endl;');
+						lines.push('\tcout << "Entrada ' + (k + 1) + ' para responder." << endl;');
 						lines.push('\tcout << "Answer: " << ans' + k + ' << endl;');
 					}
 					lines.push('\treturn 0;');

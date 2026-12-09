@@ -1,6 +1,6 @@
 # modal_para_jscpp
 
-Intérprete de C++ en el navegador basado en **JSCPP 2.0.6** (`JSCPP.es5.js` local, con referencia al paquete desde <a href="https://cdn.jsdelivr.net/npm/JSCPP@2.0.6/dist/JSCPP.es5.js" target="_blank" rel="noopener noreferrer">https://cdn.jsdelivr.net/npm/JSCPP@2.0.6/dist/JSCPP.es5.js</a>) que detecta entradas (`cin` / `cin.getline`) y solicita los valores al usuario mediante un modal HTML personalizado (`#stdin-modal`), mostrando el texto previo impreso con `cout` antes de cada entrada, resolviendo límites aleatorios en bucles y mostrando la salida estándar (`stdout` / `stderr`).
+Intérprete de C++ en el navegador basado en **JSCPP 2.0.6** (`JSCPP.es5.js` local, con referencia al paquete desde [https://cdn.jsdelivr.net/npm/JSCPP@2.0.6/dist/JSCPP.es5.js](https://cdn.jsdelivr.net/npm/JSCPP@2.0.6/dist/JSCPP.es5.js)) que detecta entradas (`cin` / `cin.getline`) y solicita los valores al usuario mediante un modal HTML personalizado (`#stdin-modal`), mostrando el texto previo impreso con `cout` antes de cada entrada, resolviendo límites aleatorios en bucles y mostrando la salida estándar (`stdout` / `stderr`).
 
 ## Características
 

@@ -112,7 +112,7 @@ int main() {
 
 	for (int i = 0; i &lt; totalQuestions; i++) {
 		cout &lt;&lt; "Entrada " &lt;&lt; (i + 1) &lt;&lt; " de " &lt;&lt; totalQuestions &lt;&lt; " para responder." &lt;&lt; endl;
-		cin.getline(answers[i], 50);
+		cin &gt;&gt; answers[i];
 		cout &lt;&lt; "Respuesta: " &lt;&lt; answers[i] &lt;&lt; endl &lt;&lt; endl;
 	}
 
@@ -441,6 +441,7 @@ int main() {
 					if (unrolled) return unrolled;
 				}
 				var inputIndex = 0;
+				// Fallback: cin.getline(var, n);
 				var patched = source.replace(
 					/\b(?:std::)?cin\.getline\s*\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)\s*;/g,
 					function(match, targetVar, maxLen) {
@@ -450,6 +451,15 @@ int main() {
 						if (!isNaN(limit) && limit > 0 && val.length >= limit) {
 							val = val.substring(0, limit - 1);
 						}
+						return 'strcpy(' + targetVar.trim() + ', "' + escapeCppString(val) + '");';
+					}
+				);
+				// Fallback: cin >> var;   (un solo destino por sentencia)
+				patched = patched.replace(
+					/\b(?:std::)?cin\s*>>\s*([A-Za-z_]\w*(?:\[[^\]]*\])?)\s*;/g,
+					function(match, targetVar) {
+						if (inputIndex >= inputs.length) return match;
+						var val = inputs[inputIndex++];
 						return 'strcpy(' + targetVar.trim() + ', "' + escapeCppString(val) + '");';
 					}
 				);
